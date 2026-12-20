@@ -74,7 +74,7 @@ $('#planetKey').addEventListener('click',e=>{const b=e.target.closest('button[da
 $('#resetView').onclick=()=>{focusBody('Earth');distance=58;azimuth=.45;elevation=.34;log('Visão restabelecida com foco na Terra.')};
 function zoom(f){distance=Math.max(13,Math.min(100,distance*f))}$('#zoomIn').onclick=()=>zoom(.84);$('#zoomOut').onclick=()=>zoom(1.19);
 wrap.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,az:azimuth,el:elevation,moved:false};wrap.setPointerCapture(e.pointerId);wrap.classList.add('drag')});
-wrap.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;azimuth=drag.az-dx*.006;elevation=Math.max(-1.15,Math.min(1.15,drag.el+dy*.005)});
+wrap.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;azimuth=drag.az-dx*.006;elevation=Math.max(-1.15,Math.min(1.15,drag.el+dy*.005))});
 wrap.addEventListener('pointerup',e=>{if(!drag)return;const moved=drag.moved;drag=null;wrap.classList.remove('drag');if(!moved){const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(Object.values(planets),false);if(hits.length)focusBody(hits[0].object.userData.id||hits[0].object.parent?.userData.id)}});wrap.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY < 0 ? 0.92 : 1.09)},{passive:false});
 animate();focusBody('Earth');
 }
