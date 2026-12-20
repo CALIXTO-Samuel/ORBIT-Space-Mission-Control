@@ -177,3 +177,20 @@ drop policy if exists "ORBIT photo delete own folder" on storage.objects;
 create policy "ORBIT photo delete own folder" on storage.objects
   for delete to authenticated
   using (bucket_id = 'orbit-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Histórico privado das decisões do operador nos eventos simulados.
+create table if not exists public.orbit_decisions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.orbit_profiles(id) on delete cascade,
+  event_title text not null,
+  action text not null,
+  outcome text not null default '',
+  created_at timestamptz not null default now()
+);
+create index if not exists orbit_decisions_user_date_idx
+  on public.orbit_decisions(user_id, created_at desc);
+alter table public.orbit_decisions enable row level security;
+drop policy if exists "ORBIT decisions owner access" on public.orbit_decisions;
+create policy "ORBIT decisions owner access" on public.orbit_decisions
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert on public.orbit_decisions to authenticated;
