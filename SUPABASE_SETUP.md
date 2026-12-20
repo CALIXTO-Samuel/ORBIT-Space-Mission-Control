@@ -40,6 +40,7 @@ A URL e a chave pública ficam salvas no navegador para não precisar digitá-la
 - Naves salvas e configurações escolhidas.
 - Fotografias da visão 3D, alinhamentos e naves, em galeria privada.
 - Pontuações e ranking dos jogos.
+- Histórico privado das decisões tomadas nos eventos simulados.
 
 O ranking é público apenas com nome de usuário e pontuação. E-mail e fotografias não são públicos. As fotos ficam em armazenamento privado e só o dono da conta consegue abrir seus registros.
 
