@@ -182,17 +182,69 @@ const worldEventPool=[
 function updateWorldMetrics(){const set=(id,v)=>{const el=$(id);if(el)el.textContent=Math.max(0,Math.min(100,v))+'%'};set('#worldStability',worldStability);set('#worldInfrastructure',worldInfrastructure);set('#worldComms',worldComms);$('#decisionCount').textContent=decisionCount}
 function addWorldEvent(ev,decision=''){worldEventCount++;const box=$('#worldEvents'),item=document.createElement('div');item.className='event'+(ev.critical?' critical':'');const time=new Date().toLocaleTimeString('pt-BR',{hour12:false});item.innerHTML='<time>'+time+'</time><b>'+ev.title+'</b><br><span style="color:#8fb3c9">'+ev.place+'</span><br>'+ev.text+(decision?'<br><span style="color:#80e5bc">DECISÃO: '+decision+'</span>':'');box.prepend(item);while(box.children.length>6)box.lastChild.remove();log(ev.title+' · '+ev.place,!!ev.critical)}
 function triggerWorldEvent(force=false){if(modal&&!force)return;const ev={...worldEventPool[Math.floor(Math.random()*worldEventPool.length)]};currentWorldEvent=ev;if(ev.impact==='stability')worldStability=Math.max(15,worldStability-ev.loss);if(ev.impact==='infrastructure')worldInfrastructure=Math.max(15,worldInfrastructure-ev.loss);if(ev.impact==='comms')worldComms=Math.max(15,worldComms-ev.loss);updateWorldMetrics();addWorldEvent(ev);if(ev.critical){raiseIncident([ev.title,ev.text+' Localização: '+ev.place]);}else{$('#alertList').innerHTML='<div class="alert"><span class="ico">◉</span><div><strong>'+ev.title+'</strong><small>'+ev.place+'</small></div></div>'} }
-function applyWorldDecision(action){if(!currentWorldEvent)return;decisionCount++;let result='';switch(action){
-case 'ESCUDO':worldStability=Math.min(100,worldStability+9);result='Escudo de contenção reduziu o risco estimado.';break;
-case 'COMUNICAÇÃO':worldComms=Math.min(100,worldComms+9);result=currentWorldEvent.kind==='ALIENÍGENA'?'Sinal enviado; a entidade respondeu com um padrão desconhecido.':'Comunicação de reserva ativada.';break;
-case 'RASTREAMENTO':worldStability=Math.min(100,worldStability+4);result='Trajetória acompanhada; previsão atualizada.';break;
-case 'EMERGÊNCIA':case 'RESGATE':case 'ISOLAR':worldInfrastructure=Math.min(100,worldInfrastructure+7);result=action==='ISOLAR'?'Área virtual isolada para proteger civis.':'Equipes de emergência mobilizadas; resposta regional coordenada.';break;
-case 'ALERTA_COSTEIRO':worldInfrastructure=Math.min(100,worldInfrastructure+8);result='Alerta costeiro distribuído; população simulada recebeu aviso preventivo.';break;
-case 'PREVISÃO':case 'SENSORES':case 'INFRA':worldInfrastructure=Math.min(100,worldInfrastructure+4);result='Dados ambientais e infraestrutura reavaliados; mapa de risco atualizado.';break;
-case 'PROTEGER':worldComms=Math.min(100,worldComms+10);result='Sistemas críticos protegidos e comunicações alternativas priorizadas.';break;
-case 'OBSERVAR':case 'VISIBILIDADE':case 'REGISTRAR':case 'ESPECTRO':case 'CÂMERAS':worldStability=Math.min(100,worldStability+2);result='Observação especializada concluída e dados arquivados.';break;
-default:result='Relatório cruzado concluído; dados e incertezas registrados.'}
-updateWorldMetrics();addWorldEvent({...currentWorldEvent,critical:false},result);currentWorldEvent=null}
+function consequencePlan(ev,action){
+const k=ev.kind;
+const plans={
+'ALIENÍGENA':{
+ESCUDO:['O escudo desviou a aproximação. O objeto permanece no limite da atmosfera e não houve impacto.','Os sensores detectaram uma resposta energética do objeto. O escudo continua ativo; o contato segue sem identificação.','stability',5],
+COMUNICAÇÃO:['O sinal foi recebido. A entidade respondeu com uma sequência luminosa e alterou lentamente sua trajetória.','A tradução parcial indica intenção desconhecida. O contato permanece à distância, sob monitoramento.','comms',5],
+RASTREAMENTO:['A trajetória foi calculada. O objeto mudou de direção e agora está sendo acompanhado por três sensores.','O novo curso se afasta da região habitada. O risco imediato diminuiu, mas o contato continua ativo.','stability',6]},
+'OBJETO ESPACIAL':{
+ANÁLISE:['O cálculo refinado aponta passagem próxima, mas sem impacto confirmado. Uma janela de observação foi aberta.','Novas medições reduziram a incerteza da órbita. O objeto segue em acompanhamento.','stability',5],
+RASTREAMENTO:['A trajetória foi atualizada e o objeto entrou no corredor de monitoramento orbital.','A previsão indica passagem segura no cenário atual. O acompanhamento continua até a saída da zona crítica.','stability',6],
+ESCUDO:['O sistema de contenção desviou a trajetória simulada para longe da Terra.','O objeto foi redirecionado para uma órbita segura. A equipe continuará verificando fragmentos.','stability',8]},
+'SEGURANÇA':{
+EMERGÊNCIA:['As equipes de emergência chegaram à região e iniciaram atendimento e proteção de civis.','A área foi controlada pelas autoridades fictícias. O tráfego local começa a ser liberado gradualmente.','infrastructure',7],
+CÂMERAS:['O feed confirmou a ocorrência e permitiu localizar a área afetada. Equipes de emergência foram orientadas para o local.','A câmera mostra a área sob controle e a chegada de equipes de apoio.','infrastructure',5],
+ISOLAR:['O perímetro de segurança foi estabelecido. Pessoas próximas foram orientadas a se afastar da área.','A área isolada permanece protegida enquanto as equipes verificam o local.','infrastructure',7]},
+'METEOROLOGIA':{
+PREVISÃO:['O modelo meteorológico atualizou a rota do furacão. Duas áreas costeiras entraram em observação especial.','A tempestade perdeu intensidade no cenário simulado, mas ainda há risco de chuva forte e alagamentos.','infrastructure',4],
+ALERTA_COSTEIRO:['O alerta chegou às áreas costeiras simuladas. Evacuações preventivas foram iniciadas nas zonas de maior risco.','A população foi retirada das áreas mais expostas. O furacão atingiu a costa com menor impacto humano.','infrastructure',9],
+RESGATE:['Equipes de proteção civil foram posicionadas antes da chegada da tempestade.','Após a passagem do sistema, equipes iniciaram avaliação de danos e atendimento nas áreas afetadas.','infrastructure',6]},
+'SISMOLOGIA':{
+SENSORES:['O mapa sísmico identificou as regiões com maior intensidade. Réplicas menores continuam sendo registradas.','A atividade diminuiu. A equipe mantém sensores ativos para detectar novas réplicas.','infrastructure',4],
+RESGATE:['Equipes de busca e resgate foram mobilizadas para as áreas prioritárias.','Sobreviventes foram localizados e encaminhados para atendimento. A operação continua em setores ainda não verificados.','infrastructure',8],
+INFRA:['A inspeção identificou estruturas que precisam ser interditadas preventivamente.','As áreas de maior risco foram isoladas e as estruturas prioritárias estão sendo avaliadas.','infrastructure',6]},
+'ATIVIDADE SOLAR':{
+COMUNICAÇÃO:['A rede de comunicação de reserva assumiu o tráfego essencial durante a interferência solar.','O sinal principal começou a se estabilizar. A rede alternativa permanece pronta.','comms',8],
+PROTEGER:['Os sistemas sensíveis entraram em modo protegido. Parte dos sensores foi temporariamente desligada.','Os equipamentos protegidos permaneceram operacionais. A atividade solar está diminuindo.','comms',8],
+MONITORAR:['O observatório identificou o pico da tempestade solar e atualizou a previsão de interferência.','A atividade começou a cair. As comunicações estão sendo verificadas antes do retorno ao modo normal.','comms',5]},
+'ASTRONOMIA':{
+OBSERVAR:['O telescópio acompanhou o eclipse. A faixa de visibilidade foi confirmada para a região indicada.','O eclipse terminou na região de observação. As imagens foram arquivadas.','stability',0],
+VISIBILIDADE:['O mapa de visibilidade foi calculado e os melhores pontos de observação foram destacados.','O evento foi observado nas regiões previstas. Não foram registrados efeitos adversos.','stability',0],
+REGISTRAR:['O evento foi adicionado ao catálogo astronômico com horário e localização.','O registro foi validado por observatórios simulados independentes.','stability',0]},
+'EVENTO PLANETÁRIO':{
+CÂMERAS:['A câmera orbital foi redirecionada para Marte e capturou novas imagens da anomalia.','A anomalia perdeu intensidade. Os dados foram enviados para análise.','stability',0],
+ESPECTRO:['O espectro revelou uma assinatura incomum, ainda sem identificação conclusiva.','Uma segunda leitura confirmou que o sinal é localizado e não representa risco à Terra.','stability',0],
+REGISTRAR:['A anomalia foi catalogada e compartilhada com os observatórios da missão.','Outras estações confirmaram a observação. O evento permanece em estudo.','stability',0]},
+'EVENTO EXTREMO':{
+RASTREAMENTO:['Os fragmentos foram mapeados e a região foi marcada para observação de longo alcance.','Os fragmentos continuam no sistema distante. Nenhuma ameaça à Terra foi identificada.','stability',0],
+OBSERVAR:['O observatório capturou a fragmentação e iniciou o registro científico do evento.','A nuvem de fragmentos está se dispersando no sistema distante.','stability',0],
+REGISTRAR:['A descoberta foi arquivada no catálogo de eventos extremos.','O registro recebeu confirmação de outras estações de observação.','stability',0]}
+};
+const fallback=['A ação foi executada e os sensores atualizaram o cenário.','A equipe recebeu uma nova leitura. A ocorrência permanece em acompanhamento.','stability',1];
+return plans[k]?.[action]||fallback;
+}
+function scheduleConsequences(ev,action){
+const plan=consequencePlan(ev,action);
+setTimeout(()=>{addWorldEvent({...ev,title:'DESDOBRAMENTO · '+ev.title,text:plan[0],critical:false});if(plan[2]==='stability')worldStability=Math.min(100,worldStability+plan[3]);if(plan[2]==='infrastructure')worldInfrastructure=Math.min(100,worldInfrastructure+plan[3]);if(plan[2]==='comms')worldComms=Math.min(100,worldComms+plan[3]);updateWorldMetrics();},6500);
+setTimeout(()=>{addWorldEvent({...ev,title:'ATUALIZAÇÃO FINAL · '+ev.title,text:plan[1],critical:false});updateWorldMetrics();},16000);
+}
+function applyWorldDecision(action){if(!currentWorldEvent)return;const ev={...currentWorldEvent};decisionCount++;let result='';
+switch(action){
+case 'ESCUDO':result='Escudo de contenção ativado. A central acompanha a resposta do objeto.';break;
+case 'COMUNICAÇÃO':result='Canal de comunicação aberto. Aguardando resposta.';break;
+case 'RASTREAMENTO':result='Rastreamento iniciado. Sensores acompanham a trajetória.';break;
+case 'EMERGÊNCIA':case 'RESGATE':result='Equipes de emergência mobilizadas para a região.';break;
+case 'ISOLAR':result='Área de risco isolada virtualmente para proteger civis.';break;
+case 'ALERTA_COSTEIRO':result='Alerta costeiro emitido para as regiões em risco.';break;
+case 'PREVISÃO':case 'SENSORES':case 'INFRA':result='Leituras atualizadas. O mapa de risco foi recalculado.';break;
+case 'PROTEGER':result='Sistemas sensíveis colocados em modo protegido.';break;
+case 'OBSERVAR':case 'VISIBILIDADE':case 'REGISTRAR':case 'ESPECTRO':case 'CÂMERAS':result='Instrumentos direcionados e observação iniciada.';break;
+default:result='Relatório concluído; dados registrados.'}
+addWorldEvent({...ev,critical:false},'AÇÃO EXECUTADA · '+result);
+scheduleConsequences(ev,action);
+updateWorldMetrics();currentWorldEvent=null}
 $('#newWorldEvent').addEventListener('click',()=>triggerWorldEvent(true));
 setTimeout(()=>triggerWorldEvent(),12000);setInterval(()=>{if(!modal&&Math.random()<.72)triggerWorldEvent()},42000);
 })();
