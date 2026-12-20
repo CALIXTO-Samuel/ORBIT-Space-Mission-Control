@@ -43,7 +43,7 @@
 <footer class="footer">ORBIT · SIMULAÇÃO INTERATIVA · POSIÇÕES E ESCALAS PLANETÁRIAS ILUSTRATIVAS · FEEDS DE CÂMERA GERADOS LOCALMENTE</footer></div>
 <div id="cameraModal" role="dialog" aria-modal="true"><div class="modal"><div class="modalhead"><strong id="camTitle">CAM-01 · ÓRBITA DA TERRA</strong><button class="btn" id="closeCam">Fechar ✕</button></div><div class="feedwrap"><canvas id="mainFeed" class="feed"></canvas></div><div class="feedmeta"><span class="live">FEED SIMULADO · ATIVO</span><span id="camMeta">Câmera orbital virtual · quadro gerado em tempo real</span></div></div></div>
 <div id="critical" role="dialog" aria-modal="true"><div class="criticalcard"><div class="kicker">⚠ ALERTA CRÍTICO · AÇÃO NECESSÁRIA</div><h2 id="criticalTitle">OBJETO EM APROXIMAÇÃO</h2><p id="criticalText"></p><div class="actions"><button class="btn primary" id="analyze">Analisar contato</button><button class="btn" id="observe">Manter observação</button></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js"></script>
 <script>
 (()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $('#clock').textContent=new Date().toLocaleTimeString('pt-BR',{hour12:false});setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString('pt-BR',{hour12:false}),1000);
