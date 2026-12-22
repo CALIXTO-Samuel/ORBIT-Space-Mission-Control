@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'));
     check('criação de perfil libera a central', await page.locator('#loginGate').isHidden());
     check('sessão é gravada localmente', !!(await page.evaluate(() => localStorage.getItem('orbit-local-session-v1'))));
+    await page.locator('[data-module="hangar"]').click();
 
     await page.locator('#saveShip').click();
     await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).waitFor({ state: 'visible' });
@@ -36,6 +37,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'), null, { timeout: 15000 });
     check('sessão permanece após atualizar a página', await page.locator('#loginGate').isHidden());
     check('nave salva permanece após atualizar a página', (await page.locator('#savedShips').innerText()).includes('Carregar'));
+    await page.locator('[data-module="hangar"]').click();
 
     const xpBeforeDodge = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     await page.locator('#gameStart').click();
@@ -57,6 +59,7 @@ const assert = require('node:assert/strict');
     check('desafio de janela concede XP', xpAfterTiming > xpBeforeTiming);
     check('ranking do desafio recebe pontuação', (await page.locator('#timingLeaderboard').innerText()).includes(pilot));
 
+    await page.locator('[data-module="space"]').click();
     await page.locator('#zoomIn').click();
     await page.locator('#zoomOut').click();
     await page.locator('#captureSpace').click();
@@ -70,6 +73,7 @@ const assert = require('node:assert/strict');
     const xpAfterTraffic = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     check('tempo no módulo de tráfego concede XP', xpAfterTraffic > xpBeforeTraffic);
 
+    await page.locator('[data-module="hangar"]').click();
     await page.locator('#launchStart').click();
     await page.locator('#launchAbort').click();
     check('sequência de lançamento inicia e pode ser abortada', (await page.locator('#launchStatus').innerText()).includes('abortada'));
