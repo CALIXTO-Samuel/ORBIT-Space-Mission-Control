@@ -140,6 +140,7 @@ const assert = require('node:assert/strict');
     await page.locator('#shieldUpgrade').click();
     const afterUpgrade = await page.evaluate(() => JSON.parse(localStorage.getItem('orbit-local-database-v2')).users[localStorage.getItem('orbit-local-session-v1')].shieldLevel || 1);
     check('escudo recebe melhoria comprada com créditos', afterUpgrade === beforeUpgrade + 1);
+    await page.locator('[data-module="hangar"]').click();
     await page.locator('#buyLab').click();
     check('laboratório recebe investimento', await page.evaluate(() => (JSON.parse(localStorage.getItem('orbit-local-database-v2')).users[localStorage.getItem('orbit-local-session-v1')].investments?.lab || 0) === 1));
 
