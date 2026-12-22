@@ -68,6 +68,9 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'), null, { timeout: 15000 });
     check('sessão permanece após atualizar a página', await page.locator('#loginGate').isHidden());
     check('quatro naves permanecem após atualizar a página', await page.locator('#savedShips .flightrow').count() === 4);
+    await page.locator('[data-module="settings"]').click();
+    check('painel da conta fica acessível em Configurações', await page.locator('#orbitLogout').isVisible());
+    await page.locator('[data-module="settings"]').click();
     await page.locator('#orbitLogout').click();
     await page.locator('#loginGate').waitFor({ state: 'visible' });
     await page.locator('#gatePilot').fill(pilot);
@@ -183,6 +186,15 @@ const assert = require('node:assert/strict');
 
     await page.locator('#alertQuietToggle').click();
     await page.locator('[data-module="defense"]').click();
+    const radarAngleBefore = await page.locator('#radar').evaluate(el => getComputedStyle(el).getPropertyValue('--angle'));
+    await page.waitForTimeout(1400);
+    const radarAngleAfter = await page.locator('#radar').evaluate(el => getComputedStyle(el).getPropertyValue('--angle'));
+    check('radar mantém varredura contínua', radarAngleBefore !== radarAngleAfter && !(await page.locator('#radarState').innerText()).includes('PAUSADO'));
+    await page.locator('#pauseRadar').click();
+    check('radar pausa quando solicitado', (await page.locator('#radarState').innerText()).includes('PAUSADO'));
+    await page.locator('#pauseRadar').click();
+    await page.waitForTimeout(400);
+    check('radar retoma após sair da pausa', (await page.locator('#radarState').innerText()).includes('VARREDURA CONTÍNUA'));
     if (await page.locator('#critical').evaluate(el => el.classList.contains('show'))) {
       await page.locator('#incidentActions button').first().click();
       await page.waitForFunction(() => !document.querySelector('#critical').classList.contains('show'));
