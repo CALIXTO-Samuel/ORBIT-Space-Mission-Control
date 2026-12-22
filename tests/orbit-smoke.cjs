@@ -133,7 +133,7 @@ const assert = require('node:assert/strict');
     check('alerta de invasão abre com decisões', await page.locator('#critical').evaluate(el => el.classList.contains('show')));
     await page.locator('#incidentActions button').filter({ hasText: 'Ativar escudo planetário' }).click();
     await page.waitForTimeout(6200);
-    check('missão de defesa orbital é concluída', await page.locator('#orbitMissions').innerText().then(v => v.includes('Defesa orbital') && v.includes('CONCLUÍDA')));
+    check('missão de defesa orbital é concluída', await page.locator('#orbitMissions').evaluate(el => el.textContent.includes('Defesa orbital') && el.textContent.includes('CONCLUÍDA')));
     check('decisão de escudo altera o desdobramento da invasão', await page.locator('#invasionStatus').evaluate(el => el.textContent.includes('FROTA') || el.textContent.includes('PILOTO')));
     if (await page.locator('#critical').evaluate(el => el.classList.contains('show'))) await page.locator('#incidentActions button').filter({ hasText: 'RECONHECER DESDOBRAMENTO' }).click();
     await page.waitForFunction(() => !document.querySelector('#critical').classList.contains('show'));
