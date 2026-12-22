@@ -3,7 +3,7 @@ main = "worker/index.js"
 compatibility_date = "2026-12-22"
 
 [vars]
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 
 [secrets]
 required = ["GROQ_API_KEY"]
