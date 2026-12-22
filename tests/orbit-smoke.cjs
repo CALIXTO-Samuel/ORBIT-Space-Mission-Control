@@ -46,7 +46,7 @@ const assert = require('node:assert/strict');
     await page.locator('#alertQuietToggle').click();
 
     await page.locator('#saveShip').click();
-    await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).waitFor({ state: 'visible' });
+    await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).first().waitFor({ state: 'visible' });
     check('nave é salva sem substituir as três anteriores', await page.locator('#savedShips .flightrow').count() === 4);
     check('missões diárias aparecem no hangar', await page.locator('#orbitMissions').innerText().then(v => v.includes('Engenheiro iniciante')));
     check('missão de construção foi concluída', await page.locator('#orbitMissions').innerText().then(v => v.includes('CONCLUÍDA')));
