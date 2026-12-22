@@ -202,7 +202,7 @@ const assert = require('node:assert/strict');
     await page.locator('#startInvasion').click();
     await page.waitForFunction(() => document.querySelector('#invasionStatus').textContent.includes('FROTA DE 3 NAVES'), null, { timeout: 10000 });
     check('invasão inicia com frota de três naves', true);
-    check('invasão leva a central para a visão 3D', await page.locator('[data-view="space"]').evaluate(el => el.classList.contains('active')));
+    check('invasão mantém o operador em Defesa Planetária', await page.locator('[data-view="defense"]').evaluate(el => el.classList.contains('active')));
     check('alerta de invasão abre com decisões', await page.locator('#critical').evaluate(el => el.classList.contains('show')));
     await page.locator('#incidentActions button').filter({ hasText: 'Ativar escudo planetário' }).click();
     await page.waitForTimeout(6200);
