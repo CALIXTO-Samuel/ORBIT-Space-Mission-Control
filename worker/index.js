@@ -1,7 +1,7 @@
 const ALLOWED_ORIGINS = new Set([
   "https://calixto-samuel.github.io",
   "http://localhost:4173",
-  "http://127.0.0.1:4173"
+  "http://127.0.0.1:4173",\n  "http://localhost:4173"
 ]);
 
 function corsHeaders(origin) {
