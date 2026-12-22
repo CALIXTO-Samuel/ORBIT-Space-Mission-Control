@@ -192,9 +192,10 @@ const assert = require('node:assert/strict');
     check('sair da conta sempre abre a tela de login', await page.locator('#loginGate').isVisible());
     await page.locator('#gatePilot').fill(pilot);
     await page.locator('#gatePassword').fill('orbit-ci-2026');
-    await page.locator('#gateLogin').click();
+    check('entrar é o botão principal de autenticação', await page.locator('#gateLogin').getAttribute('type') === 'submit');
+    await page.locator('#gatePassword').press('Enter');
     await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'));
-    check('login libera a central depois de sair', await page.locator('#loginGate').isHidden());
+    check('tecla Enter realiza o login', await page.locator('#loginGate').isHidden());
     console.log(report.join('\n'));
   } finally {
     await browser.close();
