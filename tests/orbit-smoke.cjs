@@ -112,6 +112,7 @@ const assert = require('node:assert/strict');
     await page.locator('#orbitGallery button').filter({ hasText: 'Apagar foto' }).click();
     await page.waitForFunction(() => { const db=JSON.parse(localStorage.getItem('orbit-local-database-v2'));const p=localStorage.getItem('orbit-local-session-v1');return (db.users[p]?.photos||[]).length===0; });
     check('foto pode ser apagada da galeria', true);
+    await page.locator('[data-module="space"]').click();
     await page.locator('#shieldToggle').waitFor({ state: 'visible' });
     await page.waitForFunction(() => !document.querySelector('#shieldToggle').disabled);
     await page.locator('#shieldToggle').click();
@@ -119,7 +120,7 @@ const assert = require('node:assert/strict');
     check('escudo ativa e atualiza o indicador visual', true);
 
     await page.locator('[data-module="aviation"]').click();
-    await page.waitForFunction(() => document.querySelector('#activityReadout').innerText.includes('Análise de tráfego'));
+    await page.waitForFunction(() => document.querySelector('#activityReadout').textContent.includes('Análise de tráfego'));
     const xpBeforeTraffic = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     await page.waitForTimeout(66000);
     const xpAfterTraffic = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
