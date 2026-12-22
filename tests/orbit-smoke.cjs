@@ -107,6 +107,7 @@ const assert = require('node:assert/strict');
     const photoStatus = await page.locator('#orbitAuthMessage').innerText().catch(() => 'sem status');
     const hudStatus = await page.locator('#hud').innerText().catch(() => 'sem HUD');
     check('fotografia 3D é salva na galeria local (fotos=' + photos + '; status=' + photoStatus + '; HUD=' + hudStatus + ')', photos > 0);
+    await page.locator('[data-module="hangar"]').click();
     await page.locator('#orbitGallery button').filter({ hasText: 'Apagar foto' }).click();
     await page.waitForFunction(() => { const db=JSON.parse(localStorage.getItem('orbit-local-database-v2'));const p=localStorage.getItem('orbit-local-session-v1');return (db.users[p]?.photos||[]).length===0; });
     check('foto pode ser apagada da galeria', true);
