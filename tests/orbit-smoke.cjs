@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'));
     await page.locator('[data-module="hangar"]').click();
     check('três naves antigas são preservadas ao atualizar', await page.locator('#savedShips .flightrow').count() === 3);
+    check('missão reconhece as três naves já existentes', await page.locator('#orbitMissions').innerText().then(v => v.includes('CONCLUÍDA')));
     await page.locator('#alertQuietToggle').click();
 
     await page.locator('#saveShip').click();
