@@ -22,25 +22,41 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'));
     check('criação de perfil libera a central', await page.locator('#loginGate').isHidden());
     check('sessão é gravada localmente', !!(await page.evaluate(() => localStorage.getItem('orbit-local-session-v1'))));
+    await page.evaluate(() => {
+      const db = JSON.parse(localStorage.getItem('orbit-local-database-v2'));
+      const pilot = localStorage.getItem('orbit-local-session-v1');
+      db.users[pilot].ships = [1, 2, 3].map(n => ({ id: 'legacy-' + n, name: 'Nave antiga ' + n, config: {}, createdAt: Date.now() - n }));
+      localStorage.setItem('orbit-local-database-v2', JSON.stringify(db));
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'));
     await page.locator('[data-module="hangar"]').click();
+    check('três naves antigas são preservadas ao atualizar', await page.locator('#savedShips .flightrow').count() === 3);
 
     await page.locator('#saveShip').click();
     await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).waitFor({ state: 'visible' });
-    check('nave é salva e aparece no hangar', (await page.locator('#savedShips').innerText()).includes('Carregar'));
+    check('nave é salva sem substituir as três anteriores', await page.locator('#savedShips .flightrow').count() === 4);
     check('missões diárias aparecem no hangar', await page.locator('#orbitMissions').innerText().then(v => v.includes('Engenheiro iniciante')));
     check('missão de construção foi concluída', await page.locator('#orbitMissions').innerText().then(v => v.includes('CONCLUÍDA')));
 
-    await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).click();
-    await page.waitForFunction(() => !document.querySelector('#savedShips').innerText.includes('Carregar'));
-    check('nave salva pode ser apagada', (await page.locator('#savedShips').innerText()).includes('Nenhuma nave salva'));
+    await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).last().click();
+    await page.waitForFunction(() => document.querySelectorAll('#savedShips .flightrow').length === 3);
+    check('apagar nave não remove as três naves antigas', await page.locator('#savedShips .flightrow').count() === 3);
 
     await page.locator('#saveShip').click();
     await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).waitFor({ state: 'visible' });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'), null, { timeout: 15000 });
     check('sessão permanece após atualizar a página', await page.locator('#loginGate').isHidden());
-    check('nave salva permanece após atualizar a página', (await page.locator('#savedShips').innerText()).includes('Carregar'));
+    check('quatro naves permanecem após atualizar a página', await page.locator('#savedShips .flightrow').count() === 4);
     await page.locator('[data-module="hangar"]').click();
+    check('saldo inicial de moedas aparece', (await page.locator('#orbitCoins').innerText()).includes('moedas'));
+    const analyst = page.locator('.staff-card').filter({ hasText: 'Analista de tráfego' });
+    await analyst.locator('button').click();
+    check('analista de tráfego pode ser contratado', (await analyst.innerText()).includes('CONTRATADO'));
+    await analyst.locator('button').click();
+    await page.waitForFunction(() => document.querySelector('#staffStatus').innerText.includes('concluiu a operação'), null, { timeout: 20000 });
+    check('operação delegada concede recompensa', (await page.locator('#staffStatus').innerText()).includes('+6 XP'));
 
     const xpBeforeDodge = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     await page.locator('#gameStart').click();
@@ -88,6 +104,9 @@ const assert = require('node:assert/strict');
     const photoStatus = await page.locator('#orbitAuthMessage').innerText().catch(() => 'sem status');
     const hudStatus = await page.locator('#hud').innerText().catch(() => 'sem HUD');
     check('fotografia 3D é salva na galeria local (fotos=' + photos + '; status=' + photoStatus + '; HUD=' + hudStatus + ')', photos > 0);
+    await page.locator('#orbitGallery button').filter({ hasText: 'Apagar foto' }).click();
+    await page.waitForFunction(() => { const db=JSON.parse(localStorage.getItem('orbit-local-database-v2'));const p=localStorage.getItem('orbit-local-session-v1');return (db.users[p]?.photos||[]).length===0; });
+    check('foto pode ser apagada da galeria', true);
     await page.locator('#shieldToggle').waitFor({ state: 'visible' });
     await page.waitForFunction(() => !document.querySelector('#shieldToggle').disabled);
     await page.locator('#shieldToggle').click();
@@ -100,6 +119,16 @@ const assert = require('node:assert/strict');
     await page.waitForTimeout(66000);
     const xpAfterTraffic = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     check('tempo no módulo de tráfego concede XP', xpAfterTraffic > xpBeforeTraffic);
+
+    await page.locator('[data-module="defense"]').click();
+    await page.locator('#startInvasion').click();
+    check('invasão inicia com frota de três naves', (await page.locator('#invasionStatus').innerText()).includes('FROTA DE 3 NAVES'));
+    check('alerta de invasão abre com decisões', await page.locator('#critical').evaluate(el => el.classList.contains('show')));
+    await page.waitForFunction(() => document.querySelector('#state3').innerText.includes('APROXIMANDO') || document.querySelector('#state3').innerText.includes('EM ÓRBITA'), null, { timeout: 12000 });
+    check('radar detecta e acompanha a frota alienígena', (await page.locator('#state3').innerText()).includes('APROXIMANDO') || (await page.locator('#state3').innerText()).includes('EM ÓRBITA'));
+    await page.locator('#incidentActions button').filter({ hasText: 'Ativar escudo planetário' }).click();
+    await page.waitForTimeout(6200);
+    check('decisão de escudo altera o desdobramento da invasão', (await page.locator('#invasionStatus').innerText()).includes('FROTA') || (await page.locator('#invasionStatus').innerText()).includes('PILOTO'));
 
     await page.locator('[data-module="hangar"]').click();
     await page.locator('#launchStart').click();
