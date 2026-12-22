@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
     await page.locator('#gatePilot').fill(pilot);
     await page.locator('#gatePassword').fill('orbit-ci-2026');
     await page.locator('#gateSignup').click();
-    await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'));
+    await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'));
     check('criação de perfil libera a central', await page.locator('#loginGate').isHidden());
     check('sessão é gravada localmente', !!(await page.evaluate(() => localStorage.getItem('orbit-local-session-v1'))));
     await page.evaluate(() => {
@@ -29,7 +29,7 @@ const assert = require('node:assert/strict');
       localStorage.setItem('orbit-local-database-v2', JSON.stringify(db));
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'));
+    await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'));
     await page.locator('[data-module="hangar"]').click();
     check('três naves antigas são preservadas ao atualizar', await page.locator('#savedShips .flightrow').count() === 3);
     check('missão reconhece as três naves já existentes', await page.locator('#orbitMissions').innerText().then(v => v.includes('CONCLUÍDA')));
