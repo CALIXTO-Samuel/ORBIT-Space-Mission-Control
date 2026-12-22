@@ -89,9 +89,12 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => document.querySelector('#quizStatus').innerText.includes('Pontuação:'));
     check('quiz de exploração conclui rodada', (await page.locator('#quizStatus').innerText()).includes('Pontuação:'));
     check('ranking do quiz recebe pontuação', (await page.locator('#quizLeaderboard').innerText()).includes(pilot));
+    await page.evaluate(() => { submitGameScore('quiz', 321, true); submitGameScore('quiz', 120, true); });
+    const bestQuizRows = await page.locator('#quizLeaderboard .flightrow').filter({ hasText: pilot }).count();
+    check('ranking mantém apenas a maior pontuação do mesmo piloto', bestQuizRows === 1 && (await page.locator('#quizLeaderboard').innerText()).includes('321 pts'));
     await page.locator('#memoryStart').click();
-    await page.waitForFunction(() => document.querySelector('#memoryStatus').innerText.includes('Observe a sequência'));
-    check('memória orbital inicia sequência', (await page.locator('#memoryStatus').innerText()).includes('Observe a sequência'));
+    await page.waitForFunction(() => document.querySelector('#memoryStatus').innerText.includes('observe:'));
+    check('memória orbital inicia padrão de cores', (await page.locator('#memoryStatus').innerText()).includes('Padrão'));
 
 
     await page.locator('[data-module="space"]').click();
@@ -109,9 +112,12 @@ const assert = require('node:assert/strict');
     const hudStatus = await page.locator('#hud').innerText().catch(() => 'sem HUD');
     check('fotografia 3D é salva na galeria local (fotos=' + photos + '; status=' + photoStatus + '; HUD=' + hudStatus + ')', photos > 0);
     await page.locator('[data-module="hangar"]').click();
-    await page.locator('#orbitGallery button').filter({ hasText: 'Apagar foto' }).click();
+    await page.locator('#captureBlueprint').click();
+    await page.waitForFunction(() => { const db=JSON.parse(localStorage.getItem('orbit-local-database-v2'));const p=localStorage.getItem('orbit-local-session-v1');return (db.users[p]?.photos||[]).some(x=>x.title.includes('Planta da nave')); });
+    check('planta da nave é salva na galeria de imagens', (await page.locator('#orbitGallery').innerText()).includes('Planta da nave'));
+    while (await page.locator('#orbitGallery button').filter({ hasText: 'Apagar foto' }).count()) await page.locator('#orbitGallery button').filter({ hasText: 'Apagar foto' }).first().click();
     await page.waitForFunction(() => { const db=JSON.parse(localStorage.getItem('orbit-local-database-v2'));const p=localStorage.getItem('orbit-local-session-v1');return (db.users[p]?.photos||[]).length===0; });
-    check('foto pode ser apagada da galeria', true);
+    check('fotografias e plantas podem ser apagadas da galeria', true);
     await page.locator('[data-module="space"]').click();
     await page.locator('#shieldToggle').waitFor({ state: 'visible' });
     await page.waitForFunction(() => !document.querySelector('#shieldToggle').disabled);
@@ -121,6 +127,12 @@ const assert = require('node:assert/strict');
 
     await page.locator('[data-module="aviation"]').click();
     await page.waitForFunction(() => document.querySelector('#activityReadout').textContent.includes('Análise de tráfego'));
+    await page.locator('#trafficScan').click();
+    check('análise de tráfego executa e gera relatório', (await page.locator('#trafficOpsStatus').innerText()).includes('ANÁLISE CONCLUÍDA'));
+    await page.locator('#foreignTrack').click();
+    check('contato orbital fictício pode ser acompanhado', (await page.locator('#foreignContacts').innerText()).includes('CONTATO ORBITAL'));
+    await page.locator('#trafficAlert').click();
+    check('alerta de tráfego é registrado', (await page.locator('#trafficOpsStatus').innerText()).includes('ALERTA REGISTRADO'));
     const xpBeforeTraffic = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     await page.waitForTimeout(66000);
     const xpAfterTraffic = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
@@ -148,6 +160,14 @@ const assert = require('node:assert/strict');
     check('sequência de lançamento inicia e pode ser abortada', (await page.locator('#launchStatus').innerText()).includes('abortada'));
 
     check('nenhum erro JavaScript não tratado', pageErrors.length === 0);
+    await page.locator('#orbitLogout').click();
+    await page.locator('#loginGate').waitFor({ state: 'visible' });
+    check('sair da conta sempre abre a tela de login', await page.locator('#loginGate').isVisible());
+    await page.locator('#gatePilot').fill(pilot);
+    await page.locator('#gatePassword').fill('orbit-ci-2026');
+    await page.locator('#gateLogin').click();
+    await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'));
+    check('login libera a central depois de sair', await page.locator('#loginGate').isHidden());
     console.log(report.join('\n'));
   } finally {
     await browser.close();
