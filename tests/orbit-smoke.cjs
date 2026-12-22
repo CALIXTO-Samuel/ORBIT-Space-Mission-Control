@@ -62,13 +62,17 @@ const assert = require('node:assert/strict');
     await page.locator('[data-module="space"]').click();
     await page.locator('#zoomIn').click();
     await page.locator('#zoomOut').click();
+    await page.waitForTimeout(1200);
     await page.locator('#captureSpace').click();
+    await page.waitForTimeout(300);
     const photos = await page.evaluate(() => {
       const db = JSON.parse(localStorage.getItem('orbit-local-database-v2') || '{"users":{}}');
       const pilot = localStorage.getItem('orbit-local-session-v1');
       return db.users[pilot]?.photos?.length || 0;
     });
-    check('fotografia 3D é salva na galeria local', photos > 0);
+    const photoStatus = await page.locator('#orbitAuthMessage').innerText().catch(() => 'sem status');
+    const hudStatus = await page.locator('#hud').innerText().catch(() => 'sem HUD');
+    check('fotografia 3D é salva na galeria local (fotos=' + photos + '; status=' + photoStatus + '; HUD=' + hudStatus + ')', photos > 0);
     await page.locator('#shieldToggle').waitFor({ state: 'visible' });
     await page.waitForFunction(() => !document.querySelector('#shieldToggle').disabled);
     await page.locator('#shieldToggle').click();
