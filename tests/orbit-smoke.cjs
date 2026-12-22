@@ -52,6 +52,7 @@ const assert = require('node:assert/strict');
     check('sessão permanece após atualizar a página', await page.locator('#loginGate').isHidden());
     check('quatro naves permanecem após atualizar a página', await page.locator('#savedShips .flightrow').count() === 4);
     await page.locator('[data-module="hangar"]').click();
+    await page.locator('#alertQuietToggle').click();
     check('saldo inicial de moedas aparece', (await page.locator('#orbitCoins').innerText()).includes('moedas'));
     const analyst = page.locator('.staff-card').filter({ hasText: 'Analista de tráfego' });
     await analyst.locator('button').click();
