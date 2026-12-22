@@ -72,6 +72,7 @@ const assert = require('node:assert/strict');
     await analyst.locator('button').click();
     await page.waitForFunction(() => document.querySelector('#staffStatus').innerText.includes('concluiu a operação'), null, { timeout: 20000 });
     check('operação delegada concede recompensa', (await page.locator('#staffStatus').innerText()).includes('+6 XP'));
+    await page.locator('[data-module="hangar"]').click();
 
     const xpBeforeDodge = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     await page.locator('#gameStart').click();
