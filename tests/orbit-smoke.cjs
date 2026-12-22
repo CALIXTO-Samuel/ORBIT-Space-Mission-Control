@@ -56,7 +56,7 @@ const assert = require('node:assert/strict');
     check('apagar nave não remove as três naves antigas', await page.locator('#savedShips .flightrow').count() === 3);
 
     await page.locator('#saveShip').click();
-    await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).waitFor({ state: 'visible' });
+    await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).first().waitFor({ state: 'visible' });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'), null, { timeout: 15000 });
     check('sessão permanece após atualizar a página', await page.locator('#loginGate').isHidden());
