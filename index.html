@@ -63,7 +63,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.152.2/three.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-(()=>{const $=s=>document.querySelector(s),qsa=s=>[...document.querySelectorAll(s)];
+(()=>{let orbitUser=null,orbitXP=0,orbitLevel=1,activeSeconds=0,activityCarry=0,lastActivity=Date.now(),lastInteraction=Date.now();const $=s=>document.querySelector(s),qsa=s=>[...document.querySelectorAll(s)];
 $('#clock').textContent=new Date().toLocaleTimeString('pt-BR',{hour12:false});setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString('pt-BR',{hour12:false}),1000);
 const log=(msg,critical=false)=>{const d=document.createElement('div');d.className='event'+(critical?' critical':'');const t=document.createElement('time');t.textContent=new Date().toLocaleTimeString('pt-BR',{hour12:false});d.append(t,document.createTextNode(msg));$('#eventLog').prepend(d);while($('#eventLog').children.length>8)d.parentNode?.lastChild.remove()};
 const canvas=$('#solar'),wrap=$('#universe');let alignmentUntil=0;let renderer,scene,camera,controls,earth,playerCraft=null,playerCraftConfig=null,focusObject=null,selected='Earth',target=null,distance=255,azimuth=.45,elevation=.34,drag=null,planets={},clock=new THREE.Clock();const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -306,7 +306,7 @@ setTimeout(()=>triggerWorldEvent(),12000);setInterval(()=>{if(!modal&&Math.rando
 /* ORBIT: perfis locais e salvamento neste navegador. */
 const ORBIT_LOCAL_KEY='orbit-local-database-v2';
 const ORBIT_SESSION_KEY='orbit-local-session-v1';
-let orbitUser=null,orbitXP=0,orbitLevel=1,activeSeconds=0,activityCarry=0,lastActivity=Date.now(),lastInteraction=Date.now();
+
 function orbitDB(){try{return JSON.parse(localStorage.getItem(ORBIT_LOCAL_KEY)||'{"users":{},"scores":[]}')}catch(e){return {users:{},scores:[]}}}
 function orbitWrite(db){localStorage.setItem(ORBIT_LOCAL_KEY,JSON.stringify(db))}
 function orbitCurrent(){if(!orbitUser)return null;const db=orbitDB();return db.users[orbitUser]||null}
