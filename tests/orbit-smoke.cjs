@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => !document.querySelector('#loginGate').classList.contains('show'));
     await page.locator('[data-module="hangar"]').click();
     check('três naves antigas são preservadas ao atualizar', await page.locator('#savedShips .flightrow').count() === 3);
+    await page.locator('#alertQuietToggle').click();
 
     await page.locator('#saveShip').click();
     await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).waitFor({ state: 'visible' });
@@ -120,6 +121,7 @@ const assert = require('node:assert/strict');
     const xpAfterTraffic = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     check('tempo no módulo de tráfego concede XP', xpAfterTraffic > xpBeforeTraffic);
 
+    await page.locator('#alertQuietToggle').click();
     await page.locator('[data-module="defense"]').click();
     await page.locator('#startInvasion').click();
     check('invasão inicia com frota de três naves', (await page.locator('#invasionStatus').innerText()).includes('FROTA DE 3 NAVES'));
@@ -129,6 +131,8 @@ const assert = require('node:assert/strict');
     await page.locator('#incidentActions button').filter({ hasText: 'Ativar escudo planetário' }).click();
     await page.waitForTimeout(6200);
     check('decisão de escudo altera o desdobramento da invasão', (await page.locator('#invasionStatus').innerText()).includes('FROTA') || (await page.locator('#invasionStatus').innerText()).includes('PILOTO'));
+    if (await page.locator('#critical').evaluate(el => el.classList.contains('show'))) await page.locator('#incidentActions button').filter({ hasText: 'RECONHECER DESDOBRAMENTO' }).click();
+    await page.waitForFunction(() => !document.querySelector('#critical').classList.contains('show'));
 
     await page.locator('[data-module="hangar"]').click();
     await page.locator('#launchStart').click();
