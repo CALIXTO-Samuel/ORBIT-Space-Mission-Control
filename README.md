@@ -17,7 +17,7 @@ A carreira possui níveis e trilhas de missões próprias, além das missões di
 
 A loja de funcionários começa pelo **Ajudante Geral**. Em níveis posteriores aparecem funções de controle, análise, tráfego, observação, apoio e operação de sistemas. Contratações usam créditos; funcionários contratados podem receber tarefas compatíveis com sua função.
 
-O assistente reconhece comandos escritos para organizar expedições, encaminhar análises, revisar alertas e solicitar apoio da equipe. Nesta versão, a interpretação é feita por regras locais do próprio navegador: não é um modelo de IA generativa conectado a um serviço externo. As respostas e operações são simuladas e não executam ações no mundo real.
+O assistente possui dois modos: regras locais e integração preparada com a IA Groq por um Cloudflare Worker. A chave da Groq permanece como segredo no servidor. A IA ajuda a interpretar comandos e planejar operações fictícias; não controla equipamentos reais nem deve afirmar que executou ações que apenas recomendou. Consulte `SUPABASE_SETUP.md` para configurar o Worker.
 
 ## Conta e dados
 
