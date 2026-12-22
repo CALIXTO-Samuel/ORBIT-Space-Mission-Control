@@ -63,8 +63,17 @@ const assert = require('node:assert/strict');
     await page.locator('#zoomIn').click();
     await page.locator('#zoomOut').click();
     await page.locator('#captureSpace').click();
+    const photos = await page.evaluate(() => {
+      const db = JSON.parse(localStorage.getItem('orbit-local-database-v2') || '{"users":{}}');
+      const pilot = localStorage.getItem('orbit-local-session-v1');
+      return db.users[pilot]?.photos?.length || 0;
+    });
+    check('fotografia 3D é salva na galeria local', photos > 0);
+    await page.locator('#shieldToggle').waitFor({ state: 'visible' });
+    await page.waitForFunction(() => !document.querySelector('#shieldToggle').disabled);
     await page.locator('#shieldToggle').click();
-    check('controles de zoom, foto e escudo recebem cliques', true);
+    await page.waitForFunction(() => document.querySelector('#shieldStatus').innerText.includes('ESCUDO ATIVO'));
+    check('escudo ativa e atualiza o indicador visual', true);
 
     await page.locator('[data-module="aviation"]').click();
     await page.waitForFunction(() => document.querySelector('#activityReadout').innerText.includes('Análise de tráfego'));
