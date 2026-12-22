@@ -27,6 +27,9 @@ const assert = require('node:assert/strict');
     await page.locator('#saveShip').click();
     await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).waitFor({ state: 'visible' });
     check('nave é salva e aparece no hangar', (await page.locator('#savedShips').innerText()).includes('Carregar'));
+    check('missões diárias aparecem no hangar', await page.locator('#orbitMissions').innerText().then(v => v.includes('Engenheiro iniciante')));
+    check('missão de construção foi concluída', await page.locator('#orbitMissions').innerText().then(v => v.includes('CONCLUÍDA')));
+
     await page.locator('#savedShips button').filter({ hasText: 'Apagar' }).click();
     await page.waitForFunction(() => !document.querySelector('#savedShips').innerText.includes('Carregar'));
     check('nave salva pode ser apagada', (await page.locator('#savedShips').innerText()).includes('Nenhuma nave salva'));
@@ -58,6 +61,18 @@ const assert = require('node:assert/strict');
     const xpAfterTiming = Number((await page.locator('#orbitXP').innerText()).replace(/[^0-9]/g, ''));
     check('desafio de janela concede XP', xpAfterTiming > xpBeforeTiming);
     check('ranking do desafio recebe pontuação', (await page.locator('#timingLeaderboard').innerText()).includes(pilot));
+    await page.locator('#quizStart').click();
+    for (let i = 0; i < 5; i++) {
+      await page.locator('#quizAnswers button').first().click();
+      if (i < 4) await page.waitForTimeout(500);
+    }
+    await page.waitForFunction(() => document.querySelector('#quizStatus').innerText.includes('Pontuação:'));
+    check('quiz de exploração conclui rodada', (await page.locator('#quizStatus').innerText()).includes('Pontuação:'));
+    check('ranking do quiz recebe pontuação', (await page.locator('#quizLeaderboard').innerText()).includes(pilot));
+    await page.locator('#memoryStart').click();
+    await page.waitForFunction(() => document.querySelector('#memoryStatus').innerText.includes('Observe a sequência'));
+    check('memória orbital inicia sequência', (await page.locator('#memoryStatus').innerText()).includes('Observe a sequência'));
+
 
     await page.locator('[data-module="space"]').click();
     await page.locator('#zoomIn').click();
