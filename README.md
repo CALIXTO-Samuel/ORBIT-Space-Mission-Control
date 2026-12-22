@@ -1,29 +1,34 @@
 # ORBIT — Space Mission Control
 
-ORBIT é uma central interativa de exploração e monitoramento espacial, com visualização 3D, missões, simulações, jogos e progressão de carreira. Funciona diretamente no navegador, sem instalação.
+ORBIT é uma central interativa de exploração espacial e gestão de operações, executada diretamente no navegador.
 
 ## Áreas da central
 
 - **Espaço:** sistema solar em 3D, observação de planetas, eventos e registro de imagens.
-- **Defesa planetária:** radar de aproximação, alertas e escudo ao redor da Terra.
-- **Tráfego:** acompanhamento de tráfego aéreo e marítimo, análise de movimentos e registro de alertas. A disponibilidade de dados externos pode variar; quando necessário, o sistema identifica os dados demonstrativos.
-- **Hangar & Academia:** construção e coleção de naves, registro de plantas, lançamentos simulados, desafios, jogos e quiz científico.
-- **Operações:** missões, equipes, câmeras simuladas, histórico de decisões e classificações.
+- **Defesa planetária:** radar, alertas e sistemas fictícios de proteção.
+- **Tráfego:** acompanhamento de dados ADS-B disponíveis e tráfego marítimo demonstrativo.
+- **Operações:** expedições, ocorrências, histórico de decisões e acompanhamento de tarefas.
+- **Hangar & Academia:** área secundária para criação de naves, lançamentos simulados, desafios, jogos e quiz.
+- **Centro de comando:** assistente de operações por texto, loja de funcionários, contratação e delegação.
+
+## Carreira, missões e equipe
+
+A carreira possui níveis e trilhas de missões próprias, além das missões diárias, que continuam renovando separadamente. Novas funções e áreas são liberadas conforme o progresso.
+
+A loja de funcionários começa pelo **Ajudante Geral**. Em níveis posteriores aparecem funções de controle, análise, tráfego, observação, apoio e operação de sistemas. Contratações usam créditos; funcionários contratados podem receber tarefas compatíveis com sua função.
+
+O assistente reconhece comandos escritos para organizar expedições, encaminhar análises, revisar alertas e solicitar apoio da equipe. Nesta versão, a interpretação é feita por regras locais do próprio navegador: não é um modelo de IA generativa conectado a um serviço externo. As respostas e operações são simuladas e não executam ações no mundo real.
 
 ## Conta e dados
 
-O acesso é feito com nome de piloto e senha. É possível entrar em uma conta existente ou criar um perfil diretamente na tela inicial.
-
-As contas são locais: progresso, créditos, naves, fotos e resultados ficam armazenados no navegador e no dispositivo em que o perfil foi criado. Não há sincronização automática entre aparelhos nem recuperação de senha por e-mail. Limpar os dados do navegador pode apagar essas informações; mantenha uma cópia dos registros importantes.
+O acesso é feito com nome de piloto e senha. Contas, progresso, créditos, funcionários, expedições, naves, fotos e resultados ficam armazenados localmente no navegador e no dispositivo em que o perfil foi criado. Não há sincronização automática entre aparelhos nem recuperação de senha por e-mail. Limpar os dados do navegador pode apagar essas informações.
 
 ## Progressão e economia
 
-A carreira tem 50 níveis. Atividades e desafios concedem experiência, e novas áreas e recursos são liberados conforme o nível. Algumas atividades, jogos e melhorias exigem níveis específicos.
-
-Ao alcançar o nível 50, a progressão de experiência termina e as atividades passam a gerar créditos. Os créditos podem financiar melhorias do escudo planetário, da estação, do laboratório, da rede de sensores e a aquisição de naves avançadas.
+A carreira tem 50 níveis. Atividades e desafios concedem experiência; ao alcançar o nível máximo, as atividades passam a gerar créditos. Os créditos podem financiar melhorias da base e contratações.
 
 ## Sobre as simulações
 
-ORBIT é um projeto educativo e demonstrativo. Eventos, invasões, câmeras, contatos fictícios, lançamentos, escudos e operações de defesa são simulações. O painel não controla satélites, aeronaves, navios ou sistemas de defesa reais.
+ORBIT é um projeto educativo e demonstrativo. Eventos, câmeras, contatos fictícios, expedições, lançamentos, escudos e operações são simulações. O painel não controla satélites, aeronaves, navios ou sistemas reais.
 
-Quando uma fonte externa de tráfego está disponível, os dados são apresentados separadamente dos elementos demonstrativos. A ausência de identificação de uma aeronave, por si só, não comprova irregularidade.
+Quando uma fonte externa de tráfego está disponível, seus dados são apresentados separadamente dos elementos demonstrativos. A ausência de identificação ADS-B, por si só, não comprova irregularidade.
