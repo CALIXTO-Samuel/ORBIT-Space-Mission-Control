@@ -4,7 +4,7 @@
 
 O ORBIT agora tem um Cloudflare Worker separado para proteger a chave da Groq. O site público nunca deve receber essa chave.
 
-### 1. Preparar o ambiente
+### 1. Criar a chave Groq\n\nEntre em [Groq Console — API Keys](https://console.groq.com/keys), crie uma chave e copie-a. A Groq mostra a chave completa na criação; guarde-a em segredo. Não a envie por mensagem nem a coloque no GitHub.\n\n### 2. Preparar o ambiente
 
 Na pasta do projeto, abra o Terminal e execute:
 
@@ -16,7 +16,7 @@ cp .dev.vars.example .dev.vars
 
 Abra o arquivo `.dev.vars` e substitua `cole_sua_chave_aqui` pela chave criada na sua conta Groq. Salve o arquivo. Ele está no `.gitignore` e não deve ser enviado ao GitHub.
 
-### 2. Testar o serviço no computador
+### 3. Testar o serviço no computador
 
 ```bash
 npx wrangler dev
@@ -40,7 +40,7 @@ npx wrangler deploy
 
 O comando mostrará o endereço público do Worker, parecido com `https://orbit-ai.nome-da-conta.workers.dev`.
 
-### 4. Ligar o ORBIT ao Worker
+### 5. Ligar o ORBIT ao Worker
 
 1. Abra o ORBIT publicado.
 2. Entre no módulo **Configurações**.
@@ -50,7 +50,7 @@ O comando mostrará o endereço público do Worker, parecido com `https://orbit-
 
 A chave fica somente no Cloudflare. No site, você informa apenas o endereço público do Worker.
 
-### 5. Se a chave for exposta
+### 6. Se a chave for exposta
 
 Revogue a chave no painel da Groq, crie outra e execute novamente `npx wrangler secret put GROQ_API_KEY`. Nunca envie a chave por mensagem, GitHub ou captura de tela.
 
