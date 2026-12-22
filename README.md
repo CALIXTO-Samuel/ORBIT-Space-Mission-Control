@@ -9,7 +9,7 @@ ORBIT é uma central interativa de exploração espacial e gestão de operaçõe
 - **Tráfego:** acompanhamento de dados ADS-B disponíveis e tráfego marítimo demonstrativo.
 - **Operações:** expedições, ocorrências, histórico de decisões e acompanhamento de tarefas.
 - **Hangar & Academia:** área secundária para criação de naves, lançamentos simulados, desafios, jogos e quiz.
-- **Centro de comando:** assistente de operações por texto, loja de funcionários, contratação e delegação.
+- **Operações:** assistente de operações por texto, missões, loja de funcionários, contratação, delegação e investimentos.\n- **Configurações:** conexão com a IA Groq e estado da sincronização.
 
 ## Carreira, missões e equipe
 
