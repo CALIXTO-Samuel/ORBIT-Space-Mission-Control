@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
   const report = [];
   const check = (name, condition) => { assert.ok(condition, name); report.push('PASS ' + name); };
   try {
-    await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(base + (base.includes('?') ? '&' : '?') + 'orbit-test=1', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.locator('#loginGate').waitFor({ state: 'visible', timeout: 20000 });
     check('tela inicial de login aparece', await page.locator('#loginGate').isVisible());
 
@@ -100,7 +100,7 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => document.querySelector('#quizStatus').innerText.includes('Pontuação:'));
     check('quiz de exploração conclui rodada', (await page.locator('#quizStatus').innerText()).includes('Pontuação:'));
     check('ranking do quiz recebe pontuação', (await page.locator('#quizLeaderboard').innerText()).includes(pilot));
-    await page.evaluate(() => { submitGameScore('quiz', 321, true); submitGameScore('quiz', 120, true); });
+    await page.evaluate(() => { window.__ORBIT_TEST__.submitGameScore('quiz', 321, true); window.__ORBIT_TEST__.submitGameScore('quiz', 120, true); });
     const bestQuizRows = await page.locator('#quizLeaderboard .flightrow').filter({ hasText: pilot }).count();
     check('ranking mantém apenas a maior pontuação do mesmo piloto', bestQuizRows === 1 && (await page.locator('#quizLeaderboard').innerText()).includes('321 pts'));
     await page.locator('#memoryStart').click();
