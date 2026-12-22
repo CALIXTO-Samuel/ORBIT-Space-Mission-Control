@@ -11,10 +11,10 @@ Na pasta do projeto, abra o Terminal e execute:
 ```bash
 npm install --save-dev wrangler
 npx wrangler login
-cp .dev.vars.example .dev.vars
+cp .env.example .env
 ```
 
-Abra o arquivo `.dev.vars` e substitua `cole_sua_chave_aqui` pela chave criada na sua conta Groq. Salve o arquivo. Ele está no `.gitignore` e não deve ser enviado ao GitHub.
+Abra o arquivo `.env` e substitua `cole_sua_chave_aqui` pela chave criada na sua conta Groq. Salve o arquivo. Ele está no `.gitignore` e não deve ser enviado ao GitHub. Não mantenha um arquivo `.dev.vars` na pasta: o Wrangler prioriza esse arquivo e deixa de carregar o `.env`.
 
 ### 3. Testar o serviço no computador
 
