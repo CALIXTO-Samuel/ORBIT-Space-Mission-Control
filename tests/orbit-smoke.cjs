@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   const pageErrors = [];
-  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('pageerror', error => pageErrors.push(error.stack || error.message));
+  page.on('console', message => { if (message.type() === 'error') pageErrors.push('CONSOLE: ' + message.text()); });
   const base = process.env.ORBIT_TEST_URL || 'http://127.0.0.1:4173/';
   const report = [];
   const check = (name, condition) => { assert.ok(condition, name); report.push('PASS ' + name); };
@@ -19,7 +20,7 @@ const assert = require('node:assert/strict');
     await page.locator('#gatePilot').fill(pilot);
     await page.locator('#gatePassword').fill('orbit-ci-2026');
     await page.locator('#gateSignup').click();
-    await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'));
+    try { await page.waitForFunction(() => document.querySelector('#loginGate').classList.contains('authenticated'), null, { timeout: 10000 }); } catch (error) { throw new Error('Falha após criar conta. gateMessage=' + await page.locator('#gateMessage').innerText().catch(() => 'ausente') + '; pageErrors=' + pageErrors.join(' | ') + '; localDB=' + await page.evaluate(() => localStorage.getItem('orbit-local-database-v2')) + '; ' + error.message); }
     check('criação de perfil libera a central', await page.locator('#loginGate').isHidden());
     check('sessão é gravada localmente', !!(await page.evaluate(() => localStorage.getItem('orbit-local-session-v1'))));
     check('tráfego fica bloqueado no nível inicial', await page.locator('[data-module="aviation"]').isDisabled());
